@@ -10,6 +10,7 @@ project(${_name} VERSION ${_version})
 
 option(ENABLE_FRONTEND_API "Use obs-frontend-api for UI functionality" OFF)
 option(ENABLE_QT "Use Qt functionality" OFF)
+option(ENABLE_BUILD_LEGACY "Enable legacy build" OFF)
 
 include(compilerconfig)
 include(defaults)
@@ -38,7 +39,7 @@ if(ENABLE_QT)
   )
 endif()
 
-find_package(chatterino-embed CONFIG REQUIRED HINTS "${CMAKE_CURRENT_SOURCE_DIR}/lib/chatterino2/build/install")
+find_package(chatterino-embed CONFIG REQUIRED)
 find_package(Qt6 REQUIRED COMPONENTS Network)
 
 target_sources(${PROJECT_NAME} PRIVATE src/ChatWidget.cpp src/plugin-main.c src/Setup.cpp)

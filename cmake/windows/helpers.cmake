@@ -20,7 +20,7 @@ function(_win_deploy_shared_libs target)
     message(FATAL_ERROR "Missing SChannel plugin. Expected at '${_schannel_base}.dll'")
   endif()
   if(EXISTS "${_qt_plugin_dir}/tls/qopensslbackend.dll")
-    set(_ossl_backend "\"${_qt_plugin_dir}/tls/qopensslbackend$<$<CONFIG:Debug>:d>.dll\"")
+    set(_ossl_backend "${_qt_plugin_dir}/tls/qopensslbackend$<$<CONFIG:Debug>:d>.dll")
   else()
     set(_ossl_backend "")
   endif()
@@ -29,7 +29,7 @@ function(_win_deploy_shared_libs target)
     FILES
       "${_schannel_base}$<$<CONFIG:Debug>:d>.dll"
       "${_qt_plugin_dir}/tls/qcertonlybackend$<$<CONFIG:Debug>:d>.dll"
-      ${_ossl_backend}
+      "${_ossl_backend}"
     DESTINATION ${target}/data
   )
 endfunction()
@@ -73,7 +73,7 @@ function(set_target_properties_plugin target)
           ".*system32/.*\\.dll"
       )
       foreach(_dep IN LISTS _MYDEPS)
-        file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/@target@/bin/64bit" TYPE SHARED_LIBRARY FILES ${_dep}
+        file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/@target@" TYPE SHARED_LIBRARY FILES ${_dep}
           FOLLOW_SYMLINK_CHAIN)
       endforeach()
     endblock()
@@ -82,12 +82,11 @@ function(set_target_properties_plugin target)
     @ONLY
   )
   install(CODE "${_code}" ALL_COMPONENTS)
-  install(TARGETS ${target} RUNTIME DESTINATION "${target}/bin/64bit" LIBRARY DESTINATION "${target}/bin/64bit")
-
+  install(TARGETS ${target} RUNTIME DESTINATION "${target}" LIBRARY DESTINATION "${target}")
   install(
     FILES "$<TARGET_PDB_FILE:${target}>"
     CONFIGURATIONS RelWithDebInfo Debug Release
-    DESTINATION "${target}/bin/64bit"
+    DESTINATION "${target}"
     OPTIONAL
   )
 
@@ -138,14 +137,41 @@ function(target_install_resources target)
     endforeach()
 
     install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/data/" DESTINATION "${target}/data" USE_SOURCE_PERMISSIONS)
+    install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/manifest.json" DESTINATION "${target}/data" COMPONENT Runtime)
+
+    if(ENABLE_BUILD_LEGACY)
+      install(
+        DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/data/"
+        DESTINATION "${target}_legacy/${target}/data"
+        USE_SOURCE_PERMISSIONS
+      )
+      install(
+        FILES "${CMAKE_CURRENT_SOURCE_DIR}/manifest.json"
+        DESTINATION "${target}_legacy/${target}/data"
+        COMPONENT Runtime
+      )
+
+      install(
+        DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/data/"
+        DESTINATION "${target}_portable_legacy/data/obs-plugins/${target}"
+        USE_SOURCE_PERMISSIONS
+      )
+      install(
+        FILES "${CMAKE_CURRENT_SOURCE_DIR}/manifest.json"
+        DESTINATION "${target}_portable_legacy/data/obs-plugins/${target}"
+        COMPONENT Runtime
+      )
+    endif()
 
     add_custom_command(
       TARGET ${target}
       POST_BUILD
-      COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/rundir/$<CONFIG>/${target}"
       COMMAND
         "${CMAKE_COMMAND}" -E copy_directory "${CMAKE_CURRENT_SOURCE_DIR}/data"
-        "${CMAKE_CURRENT_BINARY_DIR}/rundir/$<CONFIG>/${target}"
+        "${CMAKE_CURRENT_BINARY_DIR}/rundir/$<CONFIG>/data"
+      COMMAND
+        "${CMAKE_COMMAND}" -E copy "${CMAKE_CURRENT_SOURCE_DIR}/manifest.json"
+        "${CMAKE_CURRENT_BINARY_DIR}/rundir/$<CONFIG>/data/manifest.json"
       COMMENT "Copy ${target} resources to rundir"
       VERBATIM
     )
@@ -161,8 +187,8 @@ function(target_add_resource target resource)
   add_custom_command(
     TARGET ${target}
     POST_BUILD
-    COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/rundir/$<CONFIG>/${target}"
-    COMMAND "${CMAKE_COMMAND}" -E copy "${resource}" "${CMAKE_CURRENT_BINARY_DIR}/rundir/$<CONFIG>/${target}"
+    COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/rundir/$<CONFIG>/data"
+    COMMAND "${CMAKE_COMMAND}" -E copy "${resource}" "${CMAKE_CURRENT_BINARY_DIR}/rundir/$<CONFIG>/data"
     COMMENT "Copy ${target} resource ${resource} to rundir"
     VERBATIM
   )

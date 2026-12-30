@@ -28,12 +28,23 @@ runs:
   using: composite
   steps:
     - name: Install UV
+      if: runner.os == 'Windows'
       uses: astral-sh/setup-uv@v7
-      with:
-        cache-dependency-glob: uv.lock
+
     - name: Install conan
+      if: runner.os == 'Windows'
       shell: bash
       run: uv tool install -U conan
+
+    - name: Enable Developer Command Prompt (Windows)
+      if: runner.os == 'Windows'
+      uses: Chatterino/msvc-dev-cmd@24444121cb2805a7adbd23d0f4455d0916af896b # v2.0.7
+
+    - name: Install Clang (Windows)
+      uses: Nerixyz/install-llvm-action@4af87402e075801cb1ba829dcee5bfafdc733616
+      if: runner.os == 'Windows'
+      with:
+        version: 22
 
     - name: Run macOS Build
       if: runner.os == 'macOS'
@@ -87,13 +98,16 @@ runs:
       if: runner.os == 'Windows'
       uses: actions/cache@v5
       with:
-        key: ${{ runner.os }}-${{ runner.arch }}-conan-user-${{ hashFiles('**/conanfile.py') }}-QT6
+        key: ${{ runner.os }}-${{ runner.arch }}-conan-user-${{ hashFiles('**/conanfile.py') }}
         path: ~/.conan2/
 
     - name: Run Windows Build
       if: runner.os == 'Windows'
       shell: pwsh
       run: |
+        # Make a conan profile (guess)
+        conan profile detect -f
+
         # Run Windows Build
         if ( $Env:RUNNER_DEBUG -ne $null ) {
           Set-PSDebug -Trace 1

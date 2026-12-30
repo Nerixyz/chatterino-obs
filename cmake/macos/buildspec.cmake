@@ -21,6 +21,7 @@ function(_check_dependencies_macos)
   set(dependencies_list prebuilt qt6 obs-studio)
 
   _check_dependencies()
+  _build_chatterino()
 
   execute_process(
     COMMAND "xattr" -r -d com.apple.quarantine "${dependencies_dir}"

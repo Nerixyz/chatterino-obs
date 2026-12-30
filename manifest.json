@@ -1,0 +1,16 @@
+{
+  "display_name": "Chatterino",
+  "id": "54a54f35-ea93-4e3c-ad14-e460ea00c2c2",
+  "version": "0.1.0",
+  "authors": ["Nerixyz"],
+  "name": "chatterino-obs",
+  "description": "Embed Chatterino in OBS panes.",
+  "long_description": "Open and interact with Twitch chat from Chatterino right inside of OBS. Works with any modern Chatterino version.",
+  "urls": {
+    "repository": "https://github.com/Nerixyz/chatterino-obs/",
+    "website": "https://github.com/Nerixyz/chatterino-obs/",
+    "support": "https://github.com/Nerixyz/chatterino-obs/issues"
+  },
+  "has_banner": false,
+  "has_icon": false
+}

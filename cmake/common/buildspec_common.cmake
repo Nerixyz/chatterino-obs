@@ -2,6 +2,8 @@
 
 include_guard(GLOBAL)
 
+include(build-chatterino)
+
 # _check_deps_version: Checks for obs-deps VERSION file in prefix paths
 function(_check_deps_version version)
   set(found FALSE)
