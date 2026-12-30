@@ -6,7 +6,10 @@ function(_build_chatterino_impl _build_mode)
   endif()
 
   if(OS_WINDOWS)
-    set(_cmake_extra "-DCMAKE_C_COMPILER=clang-cl;-DCMAKE_CXX_COMPILER=clang-cl;-DCMAKE_TOOLCHAIN_FILE=conan_toolchain.cmake")
+    set(
+      _cmake_extra
+      "-DCMAKE_C_COMPILER=clang-cl;-DCMAKE_CXX_COMPILER=clang-cl;-DCMAKE_TOOLCHAIN_FILE=conan_toolchain.cmake"
+    )
   elseif(OS_MACOS)
     set(_cmake_extra "-DCMAKE_OSX_DEPLOYMENT_TARGET=${CMAKE_OSX_DEPLOYMENT_TARGET}")
   endif()
@@ -25,25 +28,28 @@ function(_build_chatterino_impl _build_mode)
   if(OS_WINDOWS)
     file(MAKE_DIRECTORY "${_c2_build_dir}")
     find_program(CONAN_COMMAND conan REQUIRED)
+    # gersemi: off
     execute_process(
-        COMMAND
-            "${CONAN_COMMAND}" install .. 
-                -b missing
-                --output-folder=.
-                -s build_type=${_build_mode}
-                -c tools.cmake.cmaketoolchain:generator=Ninja
-                -c "user.openssl:windows_use_jom=True" 
-                ${CHATTERINO_CONAN_EXTRA}
-        COMMAND_ERROR_IS_FATAL ANY
-        OUTPUT_QUIET
-        COMMAND_ECHO STDOUT
-        WORKING_DIRECTORY "${_c2_build_dir}"
+      COMMAND
+        "${CONAN_COMMAND}" install .. 
+          -b missing
+          --output-folder=.
+          -s build_type=${_build_mode}
+          -c tools.cmake.cmaketoolchain:generator=Ninja
+          -c "user.openssl:windows_use_jom=True" 
+          ${CHATTERINO_CONAN_EXTRA}
+      COMMAND_ERROR_IS_FATAL ANY
+      OUTPUT_QUIET
+      COMMAND_ECHO STDOUT
+      WORKING_DIRECTORY "${_c2_build_dir}"
     )
+    # gersemi: on
   endif()
 
   message(STATUS "Configure Chatterino (${_build_mode})")
   set(_spacer "========================================================")
   message(STATUS "${_spacer}")
+  # gersemi: off
   execute_process(
     COMMAND
       "${CMAKE_COMMAND}"
@@ -65,6 +71,7 @@ function(_build_chatterino_impl _build_mode)
     COMMAND_ECHO STDOUT
     COMMAND_ERROR_IS_FATAL ANY
   )
+  # gersemi: on
   message(STATUS "${_spacer}")
   message(STATUS "Configure ${_build_mode} - done")
 
@@ -81,8 +88,7 @@ function(_build_chatterino_impl _build_mode)
 
   message(STATUS "Install Chatterino (${_build_mode})")
   execute_process(
-    COMMAND
-      "${CMAKE_COMMAND}" --install . --component chatterino-embed --prefix "${dependencies_dir}"
+    COMMAND "${CMAKE_COMMAND}" --install . --component chatterino-embed --prefix "${dependencies_dir}"
     WORKING_DIRECTORY "${_c2_build_dir}"
     COMMAND_ERROR_IS_FATAL ANY
     COMMAND_ECHO STDOUT
@@ -91,7 +97,6 @@ function(_build_chatterino_impl _build_mode)
 endfunction()
 
 function(_build_chatterino)
-    _build_chatterino_impl(Debug)
-    _build_chatterino_impl(Release)
+  _build_chatterino_impl(Debug)
+  _build_chatterino_impl(Release)
 endfunction()
-
