@@ -18,6 +18,7 @@
 !/lib
 !conanfile.py
 !manifest.json
+!/.gitattributes
 
 # Exclude lock files
 *.lock.json
