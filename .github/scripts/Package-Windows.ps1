@@ -48,6 +48,8 @@ function Package {
     $ProductVersion = $BuildSpec.version
 
     $OutputName = "${ProductName}-${ProductVersion}-windows-${Target}"
+    $OutputNameLegacy = "${ProductName}-${ProductVersion}-windows-legacy-${Target}"
+    $OutputNamePortableLegacy = "${ProductName}-${ProductVersion}-windows-portable-legacy-${Target}"
 
     $RemoveArgs = @{
         ErrorAction = 'SilentlyContinue'
@@ -58,9 +60,11 @@ function Package {
 
     Remove-Item @RemoveArgs
 
+    $ProductPath = "${ProjectRoot}/release/${Configuration}/${ProductName}"
+
     Log-Group "Archiving ${ProductName}..."
     $CompressArgs = @{
-        Path             = (Get-ChildItem -Path "${ProjectRoot}/release/${Configuration}" -Exclude "${OutputName}*.*")
+        Path             = (Get-ChildItem -Path $ProductPath -Exclude "${OutputName}*.*")
         CompressionLevel = 'Optimal'
         DestinationPath  = "${ProjectRoot}/release/${OutputName}.zip"
         Verbose          = ($Env:CI -ne $null)
