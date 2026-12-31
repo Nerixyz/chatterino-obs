@@ -29,7 +29,7 @@ function(_win_deploy_shared_libs target)
     FILES
       "${_schannel_base}$<$<CONFIG:Debug>:d>.dll"
       "${_qt_plugin_dir}/tls/qcertonlybackend$<$<CONFIG:Debug>:d>.dll"
-      "${_ossl_backend}"
+      ${_ossl_backend}
     DESTINATION ${target}/data
   )
 endfunction()
