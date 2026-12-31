@@ -31,12 +31,12 @@ function(_build_chatterino_impl _build_mode)
     # gersemi: off
     execute_process(
       COMMAND
-        "${CONAN_COMMAND}" install .. 
+        "${CONAN_COMMAND}" install ..
           -b missing
           --output-folder=.
           -s build_type=${_build_mode}
           -c tools.cmake.cmaketoolchain:generator=Ninja
-          -c "user.openssl:windows_use_jom=True" 
+          -c "user.openssl:windows_use_jom=True"
           ${CHATTERINO_CONAN_EXTRA}
       COMMAND_ERROR_IS_FATAL ANY
       OUTPUT_QUIET
@@ -63,6 +63,7 @@ function(_build_chatterino_impl _build_mode)
         -DSKIP_JSON_GENERATION=On
         "-DCMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}"
         -DCMAKE_BUILD_TYPE=${_build_mode}
+        -DCHATTERINO_FORCE_LTO=On
         ${_is_fresh}
         ${_cmake_extra}
         ${CHATTERINO_CMAKE_EXTRA}
